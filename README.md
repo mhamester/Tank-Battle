@@ -1,0 +1,1 @@
+Vector Tank is a first-person wireframe tank combat arcade game for phones in landscape and desktop browsers. You drive a tank across a vector battlefield, hunt enemy tanks, missiles and saucers using a radar, and chase a local high score table. It looks like a green and red phosphor vector monitor, inspired by the 1980 Atari Battlezone arcade classic.
