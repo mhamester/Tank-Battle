@@ -19,7 +19,7 @@
   --font:"Share Tech Mono","Courier New",monospace;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none}
-html,body{margin:0;height:100%;background:var(--void);overflow:hidden;overscroll-behavior:none}
+html,body{margin:0;height:100%;background:var(--void);overflow:hidden;overscroll-behavior:none;position:fixed;inset:0;width:100%;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;touch-action:none}
 body{font-family:var(--font);color:var(--green)}
 #stage{position:fixed;inset:0;display:block;width:100%;height:100%}
 #crt{position:fixed;inset:0;pointer-events:none;z-index:5;
@@ -951,6 +951,21 @@ function frame(now) {
   render(); requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+/* ---- iOS Safari: block pinch / double-tap zoom (it ignores user-scalable=no) ---- */
+(function () {
+  const stop = e => e.preventDefault();
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, stop, { passive: false }));
+  document.addEventListener('touchmove', e => { if (e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchstart', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  document.addEventListener('dblclick', stop, { passive: false });
+  document.addEventListener('contextmenu', stop);
+  // if the page ever ends up zoomed anyway, snap back and re-fit the canvas
+  if (window.visualViewport) visualViewport.addEventListener('resize', () => {
+    if (visualViewport.scale > 1.001) { const m = document.querySelector('meta[name=viewport]'), c = m.content; m.content = c.replace('maximum-scale=1', 'maximum-scale=1.0001'); setTimeout(() => { m.content = c; }, 50); }
+    if (typeof resize === 'function') resize();
+  });
+})();
 </script>
 </body>
 </html>
